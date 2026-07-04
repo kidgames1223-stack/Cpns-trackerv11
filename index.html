@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minimalist CPNS Tracker & Analytics v4.7</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+<style>
+:root {
+    --bg-body: #f8f9fa;
+    --bg-card: #ffffff;
+    --text-color: #1e293b;
+    --text-muted: #64748b;
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.02), 0 2px 8px rgba(0, 0, 0, 0.02);
+    --border-color: #e2e8f0;
+    --grid-color: rgba(0,0,0,0.02);
+    --transition-speed: 0.2s;
+}
+
+[data-theme="dark"] {
+    --bg-body: #0f172a;
+    --bg-card: #1e293b;
+    --text-color: #f8fafc;
+    --text-muted: #94a3b8;
+    --card-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
+    --border-color: #334155;
+    --grid-color: rgba(255,255,255,0.05);
+}
+
+body { 
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-body); 
+    color: var(--text-color); 
+    transition: background var(--transition-speed) ease, color var(--transition-speed) ease; 
+}
+
+.navbar { 
+    background: transparent; 
+    border-bottom: 1px solid var(--border-color);
+    padding: 20px 0;
+}
+.navbar-brand { color: var(--text-color) !important; font-weight: 700; letter-spacing: -0.5px; }
+
+.card { 
+    background: var(--bg-card); 
+    border: 1px solid var(--border-color); 
+    border-radius: 12px; 
+    box-shadow: var(--card-shadow); 
+    color: var(--text-color); 
+    padding: 24px;
+    transition: background var(--transition-speed) ease, border-color var(--transition-speed) ease; 
+}
+
+.card h6, .text-muted, .small.text-muted, label.text-muted { color: var(--text-muted) !important; }
+.card h3, .card .fw-bold, .card div, span, label { color: var(--text-color); }
+
+.form-control {
+    background-color: var(--bg-body);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+.form-control:focus {
+    background-color: var(--bg-card);
+    border-color: #dc3545;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.15);
+    color: var(--text-color);
+}
+
+/* HIGH-SPECIFICITY TABEL FIX */
+.table { color: var(--text-color) !important; background-color: transparent !important; }
+.table th { font-weight: 600; color: var(--text-muted) !important; border-bottom: 2px solid var(--border-color) !important; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+.table td { border-bottom: 1px solid var(--border-color) !important; padding: 14px 8px; color: var(--text-color) !important; }
+
+[data-theme="dark"] .table { color: #f8fafc !important; }
+[data-theme="dark"] .table thead tr th { color: #94a3b8 !important; border-bottom-color: #334155 !important; background-color: transparent !important; }
+[data-theme="dark"] .table tbody tr td { color: #f8fafc !important; border-bottom-color: #334155 !important; background-color: transparent !important; }
+[data-theme="dark"] .table tbody tr td strong { color: #ffffff !important; }
+[data-theme="dark"] .table tbody tr:hover td { background-color: rgba(255, 255, 255, 0.02) !important; }
+.table-responsive { background: transparent; }
+
+.progress { background-color: var(--border-color); border-radius: 8px; height: 12px !important; }
+.progress-bar { background-color: #dc3545 !important; border-radius: 8px; }
+
+.trend-indicator { font-size: 12px; font-weight: 500; display: inline-block; }
+#grafik, #grafikBulanan, #grafikRadar { max-height: 280px; }
+.grafik-sub { max-height: 160px; }
+
+.btn-primary { background: #dc3545 !important; border: none !important; border-radius: 8px; padding: 10px 20px; font-weight: 500; font-size: 14px; color: #fff !important; }
+.btn-primary:hover { background: #bb2d3b !important; }
+.btn-import { background: transparent !important; border: 1px solid var(--border-color) !important; color: var(--text-color) !important; border-radius: 8px; padding: 10px 20px; font-weight: 500; font-size: 14px; }
+.btn-import:hover { background: var(--border-color) !important; }
+
+#kalender { background: var(--bg-card); border: none; color: var(--text-color); }
+.fc .fc-toolbar-title { font-size: 18px !important; font-weight: 700; color: var(--text-color) !important; }
+.fc-theme-standard td, .fc-theme-standard th { border-color: var(--border-color) !important; }
+.fc .fc-col-header-cell-cushion, .fc .fc-daygrid-day-number { color: var(--text-color) !important; text-decoration: none !important; font-weight: 500; }
+.fc-button-primary { background: var(--border-color) !important; border: none !important; color: var(--text-color) !important; font-size: 13px !important; border-radius: 6px !important; font-weight: 500; }
+.fc-button-primary:hover { background: var(--text-muted) !important; color: var(--bg-card) !important; }
+.fc-day-today { background: rgba(220, 53, 69, 0.06) !important; }
+
+.analisis-box, .saran-box { border-left: 3px solid #dc3545; background: var(--bg-body); padding: 16px; border-radius: 0 8px 8px 0; color: var(--text-color) !important; transition: background 0.2s; }
+.saran-box { border-left-color: #198754; }
+
+/* DYNAMIC MOTIVATION CONTAINER STYLE */
+.motivation-container {
+    background: linear-gradient(135deg, rgba(220, 53, 69, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%);
+    border: 1px dashed var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.motivation-quote {
+    font-size: 15px;
+    font-style: italic;
+    font-weight: 500;
+    color: var(--text-color);
+    line-height: 1.6;
+}
+.motivation-author {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    font-weight: 700;
+}
+
+footer { margin-top: 40px; text-align: center; color: var(--text-muted) !important; padding: 20px; font-size: 12px; }
+</style>
+</head>
+
+<body>
+
+<nav class="navbar mb-4">
+<div class="container d-flex justify-content-between align-items-center">
+<span class="navbar-brand m-0">Minimalist Tracker</span>
+<button class="btn btn-sm btn-import" id="themeToggle">🌙 Dark Mode</button>
+</div>
+</nav>
+
+<div class="container">
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <h6 class="text-muted small text-uppercase mb-1 fw-medium">Total Try Out</h6>
+            <h3 id="jumlahTryout" class="m-0 fw-bold">0</h3>
+            <div id="deltaTryout" class="trend-indicator mt-1">▬ Stabil</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <h6 class="text-muted small text-uppercase mb-1 fw-medium">Rata-rata Skor</h6>
+            <h3 id="rataRata" class="m-0 fw-bold">0</h3>
+            <div id="deltaRata" class="trend-indicator mt-1">▬ Stabil</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <h6 class="text-muted small text-uppercase mb-1 fw-medium">Nilai Tertinggi</h6>
+            <h3 id="tertinggi" class="m-0 fw-bold">0</h3>
+            <div id="deltaTertinggi" class="trend-indicator mt-1">▬ Stabil</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <h6 class="text-muted small text-uppercase mb-1 fw-medium">TO Terakhir</h6>
+            <div id="statusTerakhir" class="fw-bold fs-5">-</div>
+            <div id="keteranganTerakhir" class="small text-muted">Belum ada data nilai riil</div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="m-0 font-weight-bold text-muted text-uppercase small">Progres Nilai Rata-Rata Menuju Target SKD Aman (450 Poin)</h6>
+        <span id="persenTarget" class="badge bg-dark fs-7" style="border-radius: 4px;">0%</span>
+    </div>
+    <div class="progress">
+        <div id="progressBarTarget" class="progress-bar" role="progressbar" style="width: 0%"></div>
+    </div>
+    <div class="d-flex justify-content-between mt-2 small text-muted" style="font-size:12px;">
+        <span>Sisa Evaluasi: <strong id="txtSisaJarak" class="text-danger fw-bold">0</strong> Poin Lagi</span>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="row align-items-end">
+        <div class="col-md-2 mb-2">
+            <label class="form-label small text-muted">Tanggal</label>
+            <input type="date" class="form-control" id="tanggal">
+        </div>
+        <div class="col-md-3 mb-2">
+            <label class="form-label small text-muted">Platform / Web</label>
+            <input type="text" class="form-control" id="namaWeb" placeholder="BKN, AyoCPNS, dll">
+        </div>
+        <div class="col-md-2 mb-2">
+            <label class="form-label small text-muted">TWK</label>
+            <input type="number" class="form-control" id="twk" placeholder="0">
+        </div>
+        <div class="col-md-2 mb-2">
+            <label class="form-label small text-muted">TIU</label>
+            <input type="number" class="form-control" id="tiu" placeholder="0">
+        </div>
+        <div class="col-md-2 mb-2">
+            <label class="form-label small text-muted">TKP</label>
+            <input type="number" class="form-control" id="tkp" placeholder="0">
+        </div>
+        <div class="col-md-1 mb-2">
+            <button class="btn btn-primary w-100" id="btnSimpan">✓</button>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-2 align-items-center">
+        <label class="btn btn-import btn-sm m-0" for="uploadCsv">📁 Import CSV</label>
+        <input type="file" id="uploadCsv" accept=".csv" style="display: none;">
+        <button class="btn btn-link text-muted btn-sm ms-auto text-decoration-none" id="btnResetData">Reset Aplikasi</button>
+        <span id="pesanError" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <h6 class="text-muted small text-uppercase mb-2">🔍 Analisis Kelemahan</h6>
+            <div id="boxAnalisis" class="analisis-box small">Menganalisis data...</div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <h6 class="text-muted small text-uppercase mb-2">💡 Saran Strategis</h6>
+            <div id="boxSaran" class="saran-box small">Menghitung rekomendasi...</div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8 mb-3">
+        <div class="card h-100">
+            <h6 class="text-muted small text-uppercase mb-3">Grafik Perkembangan Total Skor</h6>
+            <canvas id="grafik"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <h6 class="text-muted small text-uppercase mb-3">🕸️ Peta Kekuatan Subtes</h6>
+            <canvas id="grafikRadar"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <h6 class="text-muted small text-uppercase mb-3">📊 Intensitas Bulanan</h6>
+            <canvas id="grafikBulanan"></canvas>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <h6 class="text-danger small text-uppercase mb-3">Tren TWK <small class="text-muted">(PG: 65)</small></h6>
+            <canvas id="grafikTwk" class="grafik-sub"></canvas>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <h6 class="text-primary small text-uppercase mb-3">Tren TIU <small class="text-muted">(PG: 80)</small></h6>
+            <canvas id="grafikTiu" class="grafik-sub"></canvas>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <h6 class="text-success small text-uppercase mb-3">Tren TKP <small class="text-muted">(PG: 166)</small></h6>
+            <canvas id="grafikTkp" class="grafik-sub"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <h6 class="text-muted small text-uppercase mb-3">📅 Aktivitas & Agenda Try Out</h6>
+    <div id="kalender"></div>
+</div>
+
+<div class="card mb-4">
+    <h6 class="text-muted small text-uppercase mb-3">Riwayat Ujian</h6>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Platform</th>
+                    <th>TWK</th>
+                    <th>TIU</th>
+                    <th>TKP</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Keterangan</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="dataTable">
+                <tr id="rowKosong"><td colspan="9" class="text-center text-muted">Belum ada data.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="motivation-container mb-2">
+    <div class="motivation-quote" id="aiQuote">"Mengukur kemampuan hari ini adalah fondasi terbaik untuk membangun kejayaan di masa depan."</div>
+    <div class="motivation-author" id="aiAuthor">AI Analytics Module Engine</div>
+</div>
+
+</div>
+
+<footer>
+Clean Dashboard Analytics — Data Aman Tersimpan Secara Lokal.
+</footer>
+
+<script>
+const STORAGE_KEY = "cpns_tryout_data_v1";
+const THEME_KEY = "cpns_tracker_theme";
+const PG = { twk: 65, tiu: 80, tkp: 166 };
+
+let kalenderObj = null, chart = null, chartBulanan = null, chartTwk = null, chartTiu = null, chartTkp = null, chartRadar = null;
+let dataTryout = [];
+
+const MOTIVASI_AI_POOL = [
+  { q: "Konsistensi mengalahkan bakat. Setiap try out yang kamu selesaikan adalah satu langkah lebih dekat menuju gerbang NIP.", a: "AI Engine Guidance" },
+  { q: "Jangan biarkan nilai rendah hari ini mengecilkan hatimu. Kegagalan passing grade saat latihan adalah imunisasi mental menuju ujian riil asli.", a: "AI Performance Tracker" },
+  { q: "Disiplin adalah jembatan antara target SKD dan pencapaian nyata. Tetaplah menganalisis kelemahan subtes secara berkala.", a: "AI Analytics Advisor" },
+  { q: "Skor 450 bukanlah kebetulan, melainkan hasil kumulatif dari evaluasi detail yang kamu perbaiki setiap minggu.", a: "Strategic Intelligence Insight" },
+  { q: "Fokus pada progres grafik garis perkembanganmu, bukan sekadar melihat angka statis hari ini. Angka akan tumbuh seiring menguatnya pemahaman konsep.", a: "Neural Analytics System" }
+];
+
+const REKAP_EXCEL_AWAL = [
+  { tanggal: "2025-12-14", namaWeb: "CPNS.ID", twk: 110, tiu: 100, tkp: 196, total: 406 },
+  { tanggal: "2026-01-03", namaWeb: "CPNS ID", twk: 105, tiu: 80, tkp: 191, total: 376 },
+  { tanggal: "2026-01-17", namaWeb: "CPNS ID", twk: 130, tiu: 90, tkp: 200, total: 420 },
+  { tanggal: "2026-01-17", namaWeb: "tryoutcpns.com", twk: 95, tiu: 95, tkp: 211, total: 401 },
+  { tanggal: "2026-01-31", namaWeb: "jadi asn", twk: 120, tiu: 90, tkp: 215, total: 425 },
+  { tanggal: "2026-02-07", namaWeb: "CPNS ID", twk: 110, tiu: 80, tkp: 201, total: 391 },
+  { tanggal: "2026-02-21", namaWeb: "CPNS.ID", twk: 120, tiu: 110, tkp: 202, total: 432 },
+  { tanggal: "2026-02-28", namaWeb: "CPNS ID", twk: 130, tiu: 110, tkp: 196, total: 436 },
+  { tanggal: "2026-03-09", namaWeb: "CPNS.ID", twk: 135, tiu: 110, tkp: 212, total: 457 },
+  { tanggal: "2026-03-14", namaWeb: "CPNS ID", twk: 100, tiu: 100, tkp: 193, total: 393 },
+  { tanggal: "2026-04-11", namaWeb: "CPNS ID", twk: 105, tiu: 100, tkp: 186, total: 391 },
+  { tanggal: "2026-04-18", namaWeb: "CPNS ID", twk: 90, tiu: 110, tkp: 176, total: 376 },
+  { tanggal: "2026-04-19", namaWeb: "tryoutcpns.com", twk: 130, tiu: 90, tkp: 201, total: 421 },
+  { tanggal: "2026-04-25", namaWeb: "apthascholl", twk: 105, tiu: 150, tkp: 198, total: 453 },
+  { tanggal: "2026-04-25", namaWeb: "CPNS ID", twk: 125, tiu: 80, tkp: 192, total: 397 },
+  { tanggal: "2026-04-29", namaWeb: "Sahabat CPNS", twk: 80, tiu: 125, tkp: 177, total: 382 },
+  { tanggal: "2026-05-02", namaWeb: "CPNS ID", twk: 105, tiu: 95, tkp: 203, total: 403 },
+  { tanggal: "2026-04-30", namaWeb: "rekrutmen cpns", twk: 115, tiu: 115, tkp: 205, total: 435 },
+  { tanggal: "2026-05-09", namaWeb: "akses.learning.com", twk: 55, tiu: 135, tkp: 198, total: 388 },
+  { tanggal: "2026-05-10", namaWeb: "jadi asn", twk: 140, tiu: 110, tkp: 211, total: 461 },
+  { tanggal: "2026-05-20", namaWeb: "Sahabat CPNS", twk: 125, tiu: 115, tkp: 197, total: 437 },
+  { tanggal: "2026-05-23", namaWeb: "jagoasn.com", twk: 80, tiu: 90, tkp: 211, total: 381 },
+  { tanggal: "2026-05-24", namaWeb: "ayo cpns", twk: 105, tiu: 115, tkp: 178, total: 398 },
+  { tanggal: "2026-05-25", namaWeb: "Analitica.com", twk: 125, tiu: 150, tkp: 209, total: 484 },
+  { tanggal: "2026-05-29", namaWeb: "rekrutmen cpns", twk: 85, tiu: 115, tkp: 211, total: 411 },
+  { tanggal: "2026-05-30", namaWeb: "CPNS ID", twk: 135, tiu: 105, tkp: 205, total: 445 },
+  { tanggal: "2026-06-06", namaWeb: "misi cpns", twk: 130, tiu: 100, tkp: 196, total: 426 },
+  { tanggal: "2026-06-13", namaWeb: "eduvid", twk: 90, tiu: 110, tkp: 200, total: 400 },
+  { tanggal: "2026-06-20", namaWeb: "jagoasn.com", twk: 65, tiu: 115, tkp: 158, total: 338 },
+  { tanggal: "2026-06-20", namaWeb: "rekrutmen cpns", twk: 85, tiu: 85, tkp: 191, total: 361 },
+  { tanggal: "2026-06-21", namaWeb: "misi cpns", twk: 105, tiu: 115, tkp: 203, total: 423 },
+  { tanggal: "2026-06-22", namaWeb: "Analitica.com", twk: 125, tiu: 145, tkp: 206, total: 476 },
+  { tanggal: "2026-06-25", namaWeb: "gasdinas.com", twk: 95, tiu: 90, tkp: 211, total: 396 },
+  { tanggal: "2026-06-27", namaWeb: "rekrutmen cpns", twk: 120, tiu: 105, tkp: 184, total: 409 },
+  { tanggal: "2026-06-27", namaWeb: "jadi asn", twk: 120, tiu: 70, tkp: 212, total: 402 },
+  { tanggal: "2026-06-28", namaWeb: "CPNS ID", twk: 120, tiu: 95, tkp: 186, total: 401 },
+  { tanggal: "2026-06-29", namaWeb: "Analitica.com", twk: 115, tiu: 125, tkp: 211, total: 451 },
+  { tanggal: "2026-07-02", namaWeb: "beasn.com", twk: 105, tiu: 135, tkp: 178, total: 418 }
+].map((item, index) => ({ id: Date.now() + index + Math.random(), ...item }));
+
+function muatData(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(REKAP_EXCEL_AWAL));
+    return JSON.parse(JSON.stringify(REKAP_EXCEL_AWAL));
+  }
+  return JSON.parse(raw);
+}
+
+function generateMotivasiOtomatis() {
+    const indeksAcak = Math.floor(Math.random() * MOTIVASI_AI_POOL.length);
+    const targetKutipan = MOTIVASI_AI_POOL[indeksAcak];
+    document.getElementById("aiQuote").textContent = `"${targetKutipan.q}"`;
+    document.getElementById("aiAuthor").textContent = targetKutipan.a;
+}
+
+function simpanKeStorage(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(dataTryout)); }
+function dapatkanWarnaText() { return document.documentElement.getAttribute('data-theme') === 'dark' ? '#f8fafc' : '#1e293b'; }
+function dapatkanWarnaGrid() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)'; }
+
+function inisialisasiTheme() {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeToggle').textContent = "☀️ Light Mode";
+    } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.getElementById('themeToggle').textContent = "🌙 Dark Mode";
+    }
+}
+
+document.getElementById('themeToggle').addEventListener('click', () => {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    if (currentTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        localStorage.setItem(THEME_KEY, 'light');
+        document.getElementById('themeToggle').textContent = "🌙 Dark Mode";
+    } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem(THEME_KEY, 'dark');
+        document.getElementById('themeToggle').textContent = "☀️ Light Mode";
+    }
+    bangunSemuaGrafik();
+    render();
+});
+
+function buatOpsiSubtes(maxSkor, nilaiPG) {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: { 
+        y: { beginAtZero: true, suggestedMax: maxSkor, ticks: { color: () => dapatkanWarnaText() }, grid: { color: () => dapatkanWarnaGrid() } },
+        x: { ticks: { color: () => dapatkanWarnaText() }, grid: { color: () => dapatkanWarnaGrid() } }
+    },
+    plugins: {
+      legend: { display: false },
+      annotationLine: {
+        id: 'annotationLine',
+        beforeDraw: (chartInstance) => {
+            const ctx = chartInstance.ctx;
+            const yAxis = chartInstance.scales.y;
+            const xAxis = chartInstance.scales.x;
+            const yPos = yAxis.getPixelForValue(nilaiPG);
+            ctx.save();
+            ctx.beginPath(); ctx.moveTo(xAxis.left, yPos); ctx.lineTo(xAxis.right, yPos);
+            ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(220, 53, 69, 0.4)"; 
+            ctx.setLineDash([5, 5]); ctx.stroke(); ctx.restore();
+        }
+      }
+    }
+  };
+}
+
+function bangunSemuaGrafik() {
+    const warnaTxt = dapatkanWarnaText();
+    const warnaGrd = dapatkanWarnaGrid();
+
+    if(chart) chart.destroy();
+    if(chartBulanan) chartBulanan.destroy();
+    if(chartTwk) chartTwk.destroy();
+    if(chartTiu) chartTiu.destroy();
+    if(chartTkp) chartTkp.destroy();
+    if(chartRadar) chartRadar.destroy();
+
+    chart = new Chart(document.getElementById("grafik"), {
+        type: "line",
+        data: { labels: [], datasets: [{ label: "Total Nilai", data: [], borderColor: "#dc3545", backgroundColor: "rgba(220,53,69,0.03)", tension: 0.25, fill: true, pointRadius: 4, pointBackgroundColor: "#dc3545" }] },
+        options: { 
+            responsive: true, 
+            maintainAspectRatio: false,
+            animation: { duration: 900, easing: 'easeInOutQuart' },
+            scales: { 
+                y: { beginAtZero: true, ticks: { color: warnaTxt }, grid: { color: warnaGrd } }, 
+                x: { ticks: { color: warnaTxt }, grid: { color: warnaGrd } } 
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    chartRadar = new Chart(document.getElementById("grafikRadar"), {
+        type: "radar",
+        data: {
+            labels: ["TWK", "TIU", "TKP"],
+            datasets: [{ label: "Kognitif (%)", data: [0, 0, 0], backgroundColor: "rgba(99, 102, 241, 0.08)", borderColor: "#6366f1", borderWidth: 2, pointBackgroundColor: "#6366f1" }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { r: { angleLines: { color: warnaGrd }, grid: { color: warnaGrd }, pointLabels: { color: warnaTxt, font: { weight: '600' } }, ticks: { display: false }, min: 0, max: 100 } },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    chartBulanan = new Chart(document.getElementById("grafikBulanan"), {
+        type: "bar",
+        data: { labels: [], datasets: [{ label: "Jumlah TO", data: [], backgroundColor: "#94a3b8", borderRadius: 4, barThickness: 12 }] },
+        options: { 
+            responsive: true, maintainAspectRatio: false, 
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1, color: warnaTxt }, grid: { color: warnaGrd } }, x: { ticks: { color: warnaTxt }, grid: { display: false } } },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    const optTwk = buatOpsiSubtes(150, PG.twk);
+    chartTwk = new Chart(document.getElementById("grafikTwk"), { type: "line", data: { labels: [], datasets: [{ data: [], borderColor: "#f87171", backgroundColor: "transparent", tension: 0.2, pointRadius: 2 }] }, options: optTwk, plugins: [optTwk.plugins.annotationLine] });
+    
+    const optTiu = buatOpsiSubtes(175, PG.tiu);
+    chartTiu = new Chart(document.getElementById("grafikTiu"), { type: "line", data: { labels: [], datasets: [{ data: [], borderColor: "#60a5fa", backgroundColor: "transparent", tension: 0.2, pointRadius: 2 }] }, options: optTiu, plugins: [optTiu.plugins.annotationLine] });
+    
+    const optTkp = buatOpsiSubtes(225, PG.tkp);
+    chartTkp = new Chart(document.getElementById("grafikTkp"), { type: "line", data: { labels: [], datasets: [{ data: [], borderColor: "#34d399", backgroundColor: "transparent", tension: 0.2, pointRadius: 2 }] }, options: optTkp, plugins: [optTkp.plugins.annotationLine] });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  inisialisasiTheme();
+  dataTryout = muatData();
+
+  kalenderObj = new FullCalendar.Calendar(document.getElementById('kalender'), {
+    initialView: 'dayGridMonth', locale: 'id',
+    headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth' },
+    events: []
+  });
+  
+  kalenderObj.render();
+  bangunSemuaGrafik();
+  generateMotivasiOtomatis();
+  render(); 
+});
+
+function formatTanggal(str){
+  if(!str) return "";
+  let cleanStr = str.trim().split(" ")[0];
+  if(cleanStr.includes("/")){
+    let parts = cleanStr.split("/");
+    let d = parseInt(parts[0], 10), m = parseInt(parts[1], 10), y = parseInt(parts[2], 10);
+    if(m > 12) { let t = m; m = d; d = t; }
+    return new Date(y, m - 1, d).toLocaleDateString("id-ID", { day:"2-digit", month:"short" });
+  }
+  const d = new Date(cleanStr + "T00:00:00");
+  return isNaN(d) ? str : d.toLocaleDateString("id-ID", { day:"2-digit", month:"short" });
+}
+
+function formatTanggalKeSystem(str){
+  let cleanStr = str.trim().split(" ")[0];
+  if(cleanStr.includes("/")){
+    let parts = cleanStr.split("/");
+    let d = parseInt(parts[0], 10), m = parseInt(parts[1], 10), y = parseInt(parts[2], 10);
+    if(m > 12) { let t = m; m = d; d = t; }
+    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+  return cleanStr;
+}
+
+function renderDelta(elemenId, sekarang, sebelum, isCount = false) {
+    const el = document.getElementById(elemenId);
+    if(!el) return;
+    if(sebelum === undefined || sebelum === null || sebelum === sekarang) {
+        el.innerHTML = `<span style="color:var(--text-muted)">▬ Stabil</span>`;
+        return;
+    }
+    const selisih = sekarang - sebelum;
+    if(selisih > 0) {
+        el.innerHTML = `<span class="text-success">↑ +${selisih}</span>`;
+    } else {
+        el.innerHTML = `<span class="text-danger">↓ ${selisih}</span>`;
+    }
+}
+
+function jalankanAnalisisOtomatis(dataValid) {
+    if(dataValid.length === 0) {
+        document.getElementById("boxAnalisis").innerHTML = "Belum ada data nilai riil.";
+        document.getElementById("boxSaran").innerHTML = "Silakan masukkan riwayat nilai.";
+        return;
+    }
+    let gagalTwk = 0, gagalTiu = 0, gagalTkp = 0;
+    let totalTwk = 0, totalTiu = 0, totalTkp = 0;
+
+    dataValid.forEach(d => {
+        if(d.twk < PG.twk) gagalTwk++;
+        if(d.tiu < PG.tiu) gagalTiu++;
+        if(d.tkp < PG.tkp) gagalTkp++;
+        totalTwk += d.twk; totalTiu += d.tiu; totalTkp += d.tkp;
+    });
+
+    let rataTwk = Math.round(totalTwk / dataValid.length);
+    let rataTiu = Math.round(totalTiu / dataValid.length);
+    let rataTkp = Math.round(totalTkp / dataValid.length);
+
+    let mapGagal = [
+        { name: "TWK", fail: gagalTwk, avg: rataTwk, pg: PG.twk },
+        { name: "TIU", fail: gagalTiu, avg: rataTiu, pg: PG.tiu },
+        { name: "TKP", fail: gagalTkp, avg: rataTkp, pg: PG.tkp }
+    ].sort((a,b) => b.fail - a.fail || (a.avg/a.pg) - (b.avg/b.pg));
+
+    let utama = mapGagal[0];
+    if(gagalTwk === 0 && gagalTiu === 0 && gagalTkp === 0) {
+        document.getElementById("boxAnalisis").innerHTML = `🎉 <strong>Luar Biasa Aman!</strong> Anda konsisten lulus Passing Grade SKD nasional.`;
+        document.getElementById("boxSaran").innerHTML = `🚀 <strong>Saran:</strong> Lakukan simulasi dengan memangkas batas waktu ujian asli sebanyak 10-15 menit lebih awal.`;
+    } else {
+        document.getElementById("boxAnalisis").innerHTML = `⚠️ Prioritas perbaikan ada pada subtes <strong>${utama.name}</strong>. Anda di bawah PG sebanyak <strong>${utama.fail} kali</strong>.`;
+        if(utama.name === "TWK") document.getElementById("boxSaran").innerHTML = `🎯 <strong>Aksi TWK:</strong> Tajamkan pemahaman analisis kasus pilar negara (HOTS Implementasi Pancasila).`;
+        else if(utama.name === "TIU") document.getElementById("boxSaran").innerHTML = `🎯 <strong>Aksi TIU:</strong> Latih trik silogisme penarikan kesimpulan mutlak serta bereskan kelemahan hitung cepat.`;
+        else document.getElementById("boxSaran").innerHTML = `🎯 <strong>Aksi TKP:</strong> Posisikan diri Anda sebagai ASN berintegritas tinggi dalam pelayanan publik.`;
+    }
+}
+
+function render(){
+  const tbody = document.getElementById("dataTable");
+  if(!tbody) return;
+
+  const dataRiwayatTerisi = dataTryout.filter(d => d.total > 0 && !isNaN(d.total));
+  const sorted = [...dataRiwayatTerisi].sort((a,b) => new Date(a.tanggal) - new Date(b.tanggal));
+
+  jalankanAnalisisOtomatis(dataRiwayatTerisi);
+
+  if(dataRiwayatTerisi.length === 0){
+    tbody.innerHTML = '<tr id="rowKosong"><td colspan="9" class="text-center" style="color:var(--text-muted)">Belum ada data.</td></tr>';
+    document.getElementById("jumlahTryout").textContent = 0;
+    document.getElementById("rataRata").textContent = 0;
+    document.getElementById("tertinggi").textContent = 0;
+  } else {
+    tbody.innerHTML = sorted.map(item => {
+      const kurang = [];
+      if(item.twk < PG.twk) kurang.push(`TWK`);
+      if(item.tiu < PG.tiu) kurang.push(`TIU`);
+      if(item.tkp < PG.tkp) kurang.push(`TKP`);
+      
+      let badgeClass = kurang.length > 0 ? "text-danger" : "text-success";
+      let badgeText = kurang.length > 0 ? "Gagal PG" : "Lulus";
+
+      return `<tr>
+        <td>${formatTanggal(item.tanggal)}</td>
+        <td><strong>${item.namaWeb}</strong></td>
+        <td>${item.twk}</td>
+        <td>${item.tiu}</td>
+        <td>${item.tkp}</td>
+        <td><strong>${item.total}</strong></td>
+        <td class="${badgeClass} fw-bold">${badgeText}</td>
+        <td class="small">${kurang.length === 0 ? 'Aman' : 'Perlu evaluasi'}</td>
+        <td><button class="btn btn-sm text-danger btn-hapus" style="background:transparent; border:none;" data-id="${item.id}">✕</button></td>
+      </tr>`;
+    }).join("");
+  }
+
+  const total = dataRiwayatTerisi.length;
+  document.getElementById("jumlahTryout").textContent = total;
+
+  if(total > 0){
+    const totals = dataRiwayatTerisi.map(d => d.total);
+    const rataRataSkarang = Math.round(totals.reduce((a,b)=>a+b,0) / total);
+    const tertinggiSkarang = Math.max(...totals);
+    
+    document.getElementById("rataRata").textContent = rataRataSkarang;
+    document.getElementById("tertinggi").textContent = tertinggiSkarang;
+
+    if(total > 1) {
+        const itemTerakhir = sorted[sorted.length - 1];
+        const itemSebelumnya = sorted[sorted.length - 2];
+        renderDelta("deltaTryout", total, total - 1, true);
+        renderDelta("deltaRata", itemTerakhir.total, itemSebelumnya.total);
+        renderDelta("deltaTertinggi", tertinggiSkarang, itemSebelumnya.total);
+    }
+
+    const terakhir = sorted[sorted.length - 1];
+    if(terakhir.twk >= PG.twk && terakhir.tiu >= PG.tiu && terakhir.tkp >= PG.tkp) {
+        document.getElementById("statusTerakhir").innerHTML = `<span class="text-success">🟢 LULUS</span>`;
+    } else {
+        document.getElementById("statusTerakhir").innerHTML = `<span class="text-danger">🔴 GAGAL PG</span>`;
+    }
+    document.getElementById("keteranganTerakhir").textContent = `${terakhir.total} (${terakhir.namaWeb})`;
+
+    const targetSkor = 450;
+    const persenProgres = Math.min((rataRataSkarang / targetSkor) * 100, 100);
+    document.getElementById("progressBarTarget").style.width = persenProgres + "%";
+    document.getElementById("persenTarget").textContent = Math.round(persenProgres) + "%";
+    document.getElementById("txtSisaJarak").textContent = Math.max(targetSkor - rataRataSkarang, 0);
+
+    const labelsX = sorted.map(d => `${formatTanggal(d.tanggal)}`);
+    if(chart && chart.data) { chart.data.labels = labelsX; chart.data.datasets[0].data = sorted.map(d => d.total); chart.update(); }
+    if(chartTwk && chartTwk.data) { chartTwk.data.labels = labelsX; chartTwk.data.datasets[0].data = sorted.map(d => d.twk); chartTwk.update(); }
+    if(chartTiu && chartTiu.data) { chartTiu.data.labels = labelsX; chartTiu.data.datasets[0].data = sorted.map(d => d.tiu); chartTiu.update(); }
+    if(chartTkp && chartTkp.data) { chartTkp.data.labels = labelsX; chartTkp.data.datasets[0].data = sorted.map(d => d.tkp); chartTkp.update(); }
+
+    let totalTwk = 0, totalTiu = 0, totalTkp = 0;
+    sorted.forEach(d => { totalTwk += d.twk; totalTiu += d.tiu; totalTkp += d.tkp; });
+    let pTwk = ((totalTwk / total) / 150) * 100;
+    let pTiu = ((totalTiu / total) / 175) * 100;
+    let pTkp = ((totalTkp / total) / 225) * 100;
+
+    if(chartRadar && chartRadar.data) {
+        chartRadar.data.datasets[0].data = [pTwk, pTiu, pTkp];
+        chartRadar.update();
+    }
+  }
+
+  const rekapBulan = {};
+  sorted.forEach(d => {
+     if(!d.tanggal) return;
+     let namaBulanStr = new Date(d.tanggal + "T00:00:00").toLocaleDateString("id-ID", { month: "short", year: "2-digit" });
+     rekapBulan[namaBulanStr] = (rekapBulan[namaBulanStr] || 0) + 1;
+  });
+  if(chartBulanan && chartBulanan.data) { chartBulanan.data.labels = Object.keys(rekapBulan); chartBulanan.data.datasets[0].data = Object.values(rekapBulan); chartBulanan.update(); }
+
+  if (kalenderObj) {
+    kalenderObj.removeAllEvents();
+    dataTryout.forEach(item => {
+      const isRencana = (item.total === 0 || isNaN(item.total));
+      kalenderObj.addEvent({
+        id: String(item.id), title: isRencana ? `[Plan] ${item.namaWeb}` : `✓ ${item.namaWeb}`,
+        start: item.tanggal, allDay: true,
+        backgroundColor: isRencana ? '#ffc107' : '#198754', borderColor: 'transparent', textColor: isRencana ? '#000' : '#fff'
+      });
+    });
+  }
+
+  document.querySelectorAll(".btn-hapus").forEach(btn => {
+    btn.onclick = function() {
+      const id = btn.getAttribute("data-id");
+      dataTryout = dataTryout.filter(d => String(d.id) !== id);
+      simpanKeStorage(); render();
+    };
+  });
+}
+
+document.getElementById("uploadCsv").addEventListener("change", function(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const teks = evt.target.result; const baris = teks.split(/\r?\n/); if(baris.length < 1) return;
+    const pemisah = baris[0].includes(";") ? ";" : ",";
+    const headers = baris[0].split(pemisah).map(h => h.trim().toUpperCase());
+    
+    let idxTanggal = headers.findIndex(h => h.includes("TANGGAL")), idxNama = headers.findIndex(h => h.includes("WEB") || h.includes("PLATFORM") || h.includes("NAMA")), idxTwk = headers.findIndex(h => h.includes("TWK")), idxTiu = headers.findIndex(h => h.includes("TIU")), idxTkp = headers.findIndex(h => h.includes("TKP"));
+    if(idxTanggal === -1) idxTanggal = 2; if(idxNama === -1) idxNama = 1; if(idxTwk === -1) idxTwk = 3; if(idxTiu === -1) idxTiu = 5; if(idxTkp === -1) idxTkp = 7;
+
+    let barisBerhasil = 0; const waktuSekarang = Date.now();
+    for(let i = 1; i < baris.length; i++) {
+      let brs = baris[i].trim(); if (!brs) continue;
+      const kolom = brs.split(pemisah);
+      if (kolom.length > Math.max(idxTanggal, idxNama, idxTwk, idxTiu, idxTkp)) {
+        const tanggalRaw = kolom[idxTanggal]?.trim();
+        const namaWeb = kolom[idxNama]?.trim() || "Umum";
+        const twk = parseInt(kolom[idxTwk]?.trim(), 10) || 0;
+        const tiu = parseInt(kolom[idxTiu]?.trim(), 10) || 0;
+        const tkp = parseInt(kolom[idxTkp]?.trim(), 10) || 0;
+
+        if (tanggalRaw && tanggalRaw.toUpperCase() !== "MAX" && tanggalRaw.toUpperCase() !== "MIN") {
+          dataTryout.push({ id: waktuSekarang + (i * 1000) + Math.random(), tanggal: formatTanggalKeSystem(tanggalRaw), namaWeb, twk, tiu, tkp, total: (twk + tiu + tkp) });
+          barisBerhasil++;
+        }
+      }
+    }
+    if (barisBerhasil > 0) { simpanKeStorage(); render(); alert(`Berhasil sinkronisasi ${barisBerhasil} data try out!`); }
+    document.getElementById("uploadCsv").value = "";
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById("btnSimpan").addEventListener("click", function(){
+  const tanggal = document.getElementById("tanggal").value;
+  const namaWeb = document.getElementById("namaWeb").value.trim();
+  const twk = parseInt(document.getElementById("twk").value, 10) || 0;
+  const tiu = parseInt(document.getElementById("tiu").value, 10) || 0;
+  const tkp = parseInt(document.getElementById("tkp").value, 10) || 0;
+
+  if(!tanggal){ document.getElementById("pesanError").textContent = "Tanggal wajib!"; return; }
+  
+  dataTryout.push({ id: Date.now() + Math.random(), tanggal, namaWeb: namaWeb || "Umum", twk, tiu, tkp, total: (twk + tiu + tkp) });
+  simpanKeStorage(); render();
+  
+  document.getElementById("tanggal").value = ""; document.getElementById("namaWeb").value = "";
+  document.getElementById("twk").value = ""; document.getElementById("tiu").value = ""; document.getElementById("tkp").value = "";
+  document.getElementById("pesanError").textContent = "";
+});
+
+document.getElementById("btnResetData").addEventListener("click", () => {
+  if(confirm("Apakah Anda ingin memformat data ke rekap awal? All data custom akan terhapus.")){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(REKAP_EXCEL_AWAL));
+    dataTryout = JSON.parse(JSON.stringify(REKAP_EXCEL_AWAL)); 
+    bangunSemuaGrafik(); 
+    render();
+  }
+});
+</script>
+</body>
+</html>
